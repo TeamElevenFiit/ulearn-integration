@@ -5,7 +5,6 @@ import com.intellij.openapi.wm.ToolWindow
 import com.intellij.openapi.wm.ToolWindowFactory
 import com.intellij.openapi.wm.impl.content.ToolWindowContentUi
 import com.intellij.ui.content.ContentFactory
-import com.jetbrains.rider.plugins.ulearnintegration.ui.*
 import com.jetbrains.rider.plugins.ulearnintegration.ui.comments.CommentsTab
 import com.jetbrains.rider.plugins.ulearnintegration.ui.course.CoursesTab
 import com.jetbrains.rider.plugins.ulearnintegration.ui.practice.PracticeTab
@@ -28,7 +27,11 @@ class UlearnToolWindowFactory : ToolWindowFactory {
         )
         val contentFactory = ContentFactory.getInstance()
         for (tab in tabs) {
-            val content = contentFactory.createContent(tab.createComponent(), tab.title, false)
+            val content = contentFactory.createContent(
+                tab.createScrollableComponent(),
+                tab.title,
+                false,
+            )
             toolWindow.contentManager.addContent(content)
         }
     }
