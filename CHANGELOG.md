@@ -6,6 +6,7 @@
 - Fixed fonts inconsistencies
 - Added description in settings root page
 - Added default cloning path setting
+- Now tabs can't be too narrow, when tab content is too wide for tab's width scroll appears
 - Miscellaneous minor fixes
 
 ## 1.0.2

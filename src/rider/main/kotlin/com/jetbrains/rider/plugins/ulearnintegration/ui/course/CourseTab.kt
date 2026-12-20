@@ -72,7 +72,7 @@ class CoursesTab(private val project: Project, private val parent: Disposable) :
                     <span style="font-family: 'Inter'; font-size: 10px;">
                         Выберите практику, которой соответствует открытый сейчас проект.
                         <br>Выбор запишется в файл <b>${UlearnProjectFile.FILE_NAME}</b> в его корне.
-                        <br><p style="font-size: 9px;">Чтобы скачать проект задания, нажмите <i>Скачать проект…</i></p>
+                        <br><p style="font-size: 9px;">Чтобы скачать проект задания, нажмите <i>Скачать проект</i></p>
                     </span>
                     """.trimIndent()
             )
