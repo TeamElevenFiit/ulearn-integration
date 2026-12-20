@@ -7,15 +7,13 @@ import com.intellij.ui.components.JBTextArea
 import com.intellij.util.ui.HTMLEditorKitBuilder
 import com.intellij.util.ui.JBFont
 import com.intellij.util.ui.JBUI
+import com.intellij.util.ui.UIUtil
 import com.jetbrains.rider.plugins.ulearnintegration.ui.practice.PracticeHtml
-import java.awt.BorderLayout
-import java.awt.FlowLayout
+import java.awt.*
+import java.awt.event.MouseAdapter
+import java.awt.event.MouseEvent
 import java.net.URI
-import javax.swing.Box
-import javax.swing.JButton
-import javax.swing.JComponent
-import javax.swing.JEditorPane
-import javax.swing.JPanel
+import javax.swing.*
 import javax.swing.event.HyperlinkEvent
 import javax.swing.text.html.HTMLDocument
 
@@ -49,6 +47,7 @@ fun replyForm(
     send: (String, (String?) -> Unit) -> Unit,
     onLayoutChanged: (() -> Unit)? = null,
     openButtonText: String = "Ответить",
+    showMarkdownToolbar: Boolean = false,
 ): JComponent {
     val textArea = JBTextArea(3, 0).apply {
         font = JBFont.label()
@@ -100,7 +99,7 @@ fun replyForm(
             sendButton.text = "Отправить"
             if (error != null) {
                 errorLabel.text = error
-                    ?.takeIf { it.isNotBlank() }
+                    .takeIf { it.isNotBlank() }
                     ?: "Не удалось отправить. Попробуйте ещё раз."
                 errorLabel.isVisible = true
                 root.revalidate()
@@ -112,14 +111,31 @@ fun replyForm(
         }
     }
 
-    form.add(textBox)
-    form.add(errorLabel)
-    form.add(JPanel(FlowLayout(FlowLayout.LEFT, 0, 0)).apply {
+    val leftActions = JPanel(FlowLayout(FlowLayout.LEFT, 0, 0)).apply {
         isOpaque = false
         add(sendButton)
         add(Box.createHorizontalStrut(JBUI.scale(8)))
         add(cancelButton)
-    })
+        maximumSize = Dimension(preferredSize.width, Int.MAX_VALUE)
+    }
+
+    val actionsRow = JPanel().apply {
+        layout = BoxLayout(this, BoxLayout.X_AXIS)
+        isOpaque = false
+        alignmentX = JComponent.LEFT_ALIGNMENT
+        add(leftActions)
+        if (showMarkdownToolbar) {
+            add(Box.createHorizontalGlue())
+            val toolbar = markdownToolbar(textArea).apply {
+                maximumSize = Dimension(preferredSize.width, Int.MAX_VALUE)
+            }
+            add(toolbar)
+        }
+    }
+
+    form.add(textBox)
+    form.add(errorLabel)
+    form.add(actionsRow)
 
     root.add(JPanel(FlowLayout(FlowLayout.LEFT, 0, 0)).apply {
         isOpaque = false
@@ -127,4 +143,75 @@ fun replyForm(
     })
     root.add(form)
     return root
+}
+
+private fun markdownToolbar(target: JBTextArea): JComponent =
+    JPanel().apply {
+        layout = BoxLayout(this, BoxLayout.X_AXIS)
+        isOpaque = false
+
+        val hintLabel = JBLabel("Поддерживаем Markdown").apply {
+            foreground = UIUtil.getContextHelpForeground()
+            font = JBFont.small()
+        }
+
+        fun iconButton(
+            label: String,
+            tooltip: String,
+            fontStyle: Int,
+            prefix: String,
+            suffix: String,
+        ): JButton = JButton(label).apply {
+            toolTipText = tooltip
+            cursor = Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
+            font = JBFont.label().deriveFont(fontStyle, JBUI.scale(13f))
+            foreground = UIUtil.getContextHelpForeground()
+
+            isFocusable = false
+            isBorderPainted = false
+            isContentAreaFilled = false
+            isOpaque = false
+            putClientProperty("JButton.buttonType", null)
+            margin = JBUI.insets(0)
+            border = JBUI.Borders.empty(2, 4)
+
+            val size = Dimension(preferredSize.width, JBUI.scale(22))
+            preferredSize = size
+            minimumSize = size
+            maximumSize = size
+
+            addMouseListener(object : MouseAdapter() {
+                override fun mouseEntered(e: MouseEvent) {
+                    if (isEnabled) foreground = JBUI.CurrentTheme.Link.Foreground.ENABLED
+                }
+
+                override fun mouseExited(e: MouseEvent) {
+                    foreground = UIUtil.getContextHelpForeground()
+                }
+            })
+            addActionListener { wrapSelection(target, prefix, suffix) }
+        }
+
+        add(hintLabel)
+        add(Box.createHorizontalStrut(JBUI.scale(8)))
+        add(iconButton("B", "**жирный**", Font.BOLD, "**", "**"))
+        add(Box.createHorizontalStrut(JBUI.scale(2)))
+        add(iconButton("I", "__курсив__", Font.ITALIC, "__", "__"))
+        add(Box.createHorizontalStrut(JBUI.scale(2)))
+        add(iconButton("<>", "```блок кода```", Font.PLAIN, "```", "```"))
+    }
+
+private fun wrapSelection(target: JBTextArea, prefix: String, suffix: String) {
+    val start = target.selectionStart
+    val end = target.selectionEnd
+    val selected = target.selectedText.orEmpty()
+    val replacement = "$prefix$selected$suffix"
+
+    target.replaceRange(replacement, start, end)
+    if (start != end) {
+        target.select(start + prefix.length, start + prefix.length + selected.length)
+    } else {
+        target.caretPosition = start + prefix.length
+    }
+    target.requestFocusInWindow()
 }

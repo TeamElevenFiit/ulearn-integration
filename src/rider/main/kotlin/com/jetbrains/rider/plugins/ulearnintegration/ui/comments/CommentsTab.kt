@@ -11,11 +11,7 @@ import com.jetbrains.rd.ide.model.SlideCommentsResponse
 import com.jetbrains.rider.plugins.ulearnintegration.application.UlearnEvents
 import com.jetbrains.rider.plugins.ulearnintegration.application.UlearnPracticeService
 import com.jetbrains.rider.plugins.ulearnintegration.ui.UlearnTab
-import com.jetbrains.rider.plugins.ulearnintegration.ui.common.TabContent
-import com.jetbrains.rider.plugins.ulearnintegration.ui.common.WidthLimitedPanel
-import com.jetbrains.rider.plugins.ulearnintegration.ui.common.keepScroll
-import com.jetbrains.rider.plugins.ulearnintegration.ui.common.replyForm
-import com.jetbrains.rider.plugins.ulearnintegration.ui.common.verticalStack
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.*
 import java.awt.BorderLayout
 import java.awt.FlowLayout
 import java.awt.event.HierarchyEvent
@@ -32,6 +28,7 @@ class CommentsTab(private val project: Project) : UlearnTab {
     private val newCommentForm = replyForm(
         send = { text, onDone -> sendComment(text, onDone) },
         openButtonText = "Оставить комментарий",
+        showMarkdownToolbar = true,
     )
 
     private val statusLabel = JBLabel().apply {
@@ -131,7 +128,6 @@ class CommentsTab(private val project: Project) : UlearnTab {
         cardsList.revalidate()
         cardsList.repaint()
 
-        // Даже без комментариев показываем содержимое, а не сообщение: иначе негде оставить первый
         statusLabel.text = if (totalCount == 0) "Комментариев пока нет" else commentsCountText(totalCount)
         component.showContent()
         moreButton.isVisible = loadedCount < totalCount
@@ -153,8 +149,6 @@ class CommentsTab(private val project: Project) : UlearnTab {
 
             UlearnEvents.commentSent()
             onDone(null)
-            // Новый комментарий может встать не в начало списка (закреплённые идут первыми),
-            // поэтому проще загрузить первую страницу заново
             reload()
         }
     }
