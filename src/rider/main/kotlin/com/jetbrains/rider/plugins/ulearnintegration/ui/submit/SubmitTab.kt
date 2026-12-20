@@ -93,7 +93,6 @@ class SubmitTab(private val project: Project) : UlearnTab {
         isVisible = false
     }
 
-    // Блок результата прижат к верху и не шире колонки текста задания во вкладке «Задание».
     private val resultContainer: JComponent = object : JPanel(null) {
         override fun doLayout() {
             val insets = insets
@@ -367,7 +366,7 @@ class SubmitTab(private val project: Project) : UlearnTab {
 
     private companion object {
         const val SIDE_PADDING = 16
-        const val MAX_RESULT_WIDTH = 620
+        const val MAX_RESULT_WIDTH = 606
         const val MONO_FONT = "JetBrains Mono"
 
         val SUCCESS_COLOR = JBColor(Color(0x2E7D32), Color(0x6AAB73))

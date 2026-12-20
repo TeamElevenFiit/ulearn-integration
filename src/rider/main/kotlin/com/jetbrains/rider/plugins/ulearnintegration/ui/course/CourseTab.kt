@@ -51,7 +51,7 @@ class CoursesTab(private val project: Project, private val parent: Disposable) :
     private val selectedTitleLabel = JBLabel("").apply { font = JBFont.label().asBold() }
     private val selectedInfoLabel = JBLabel("").apply { foreground = JBColor.GRAY }
     private val selectButton = JButton("Выбрать").apply { isEnabled = false }
-    private val cloneButton = JButton("Скачать проект…")
+    private val cloneButton = JButton("Скачать проект")
 
     private val buttonsPanel = JPanel(GridLayout(1, 2, JBUI.scale(8), 0)).apply {
         add(selectButton)
