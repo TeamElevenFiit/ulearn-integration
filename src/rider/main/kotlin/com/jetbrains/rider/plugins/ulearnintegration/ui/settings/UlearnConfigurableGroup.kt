@@ -21,7 +21,7 @@ class UlearnConfigurableGroup : Configurable {
 
     private val cloneDirField = TextFieldWithBrowseButton().apply {
         @Suppress("DialogTitleCapitalization") addBrowseFolderListener(
-            null, FileChooserDescriptorFactory.createSingleFolderDescriptor().withTitle("Папка для проектов")
+            null, FileChooserDescriptorFactory.createSingleFolderDescriptor()
         )
     }
 
@@ -30,14 +30,14 @@ class UlearnConfigurableGroup : Configurable {
     override fun createComponent(): JComponent = panel {
         row { text(DESCRIPTION, MAX_LINE_LENGTH_WORD_WRAP) }
         group("Скачивание проектов") {
-            row("Папка для проектов:") {
+            row { text("Папка для проектов:") }
+            row {
                 cell(cloneDirField)
                     .align(AlignX.FILL)
                     .comment("Сюда по умолчанию скачиваются проекты из диалога Get from Version Control.")
             }
         }
-        // Ссылки на вложенные страницы, как на странице Editor у самой IDE.
-        indent {
+        group("Другие настройки") {
             for ((id, title) in subPages()) {
                 row { link(title) { openPage(id, it.source as Component) } }
             }
@@ -77,9 +77,7 @@ class UlearnConfigurableGroup : Configurable {
     private companion object {
         const val DESCRIPTION =
             "Плагин связывает Rider с учебной платформой ulearn.me: скачивает проекты практик, " +
-                "показывает текст задания и подсказки, отправляет решение на проверку " +
-                "и показывает ревью преподавателя.<br><br>" +
-                "На вложенных страницах можно войти в аккаунт, выбрать курсы для списка практик, " +
-                "настроить показ ревью и отправку статистики использования."
+                    "показывает текст задания и подсказки, отправляет решение на проверку " +
+                    "и показывает ревью преподавателя.<br>"
     }
 }

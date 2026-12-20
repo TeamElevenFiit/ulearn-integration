@@ -84,7 +84,6 @@ internal class FitImageView(element: Element) : ImageView(element) {
         }
     }
 
-    // Рисует картинку со скруглёнными углами в отдельный буфер. Второе значение: дорисовалась ли она целиком
     private fun render(g: Graphics2D, source: Image, width: Int, height: Int): Pair<BufferedImage, Boolean> {
         val buffer = ImageUtil.createImage(g, width, height, BufferedImage.TYPE_INT_ARGB)
         val bufferGraphics = buffer.createGraphics()
