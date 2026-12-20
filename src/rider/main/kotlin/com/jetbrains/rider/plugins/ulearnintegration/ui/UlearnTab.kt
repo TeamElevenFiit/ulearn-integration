@@ -15,7 +15,7 @@ interface UlearnTab {
         wrapWithMinWidthHorizontalScroll(createComponent(), minWidthPx)
 
     companion object {
-        const val DEFAULT_MIN_WIDTH_PX = 200
+        const val DEFAULT_MIN_WIDTH_PX = 480
     }
 }
 
@@ -30,12 +30,12 @@ private fun wrapWithMinWidthHorizontalScroll(content: JComponent, minWidthPx: In
 
         override fun getMinimumSize(): Dimension {
             val base = super.getMinimumSize()
-            return Dimension(maxOf(base.width, minWidth), base.height)
+            return Dimension(minWidth, base.height)
         }
 
         override fun getPreferredSize(): Dimension {
             val base = super.getPreferredSize()
-            return Dimension(maxOf(base.width, minWidth), base.height)
+            return Dimension(minWidth, base.height)
         }
     }
 
@@ -45,5 +45,12 @@ private fun wrapWithMinWidthHorizontalScroll(content: JComponent, minWidthPx: In
         JBScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED,
     ).apply {
         border = JBUI.Borders.empty()
+        viewport.addChangeListener {
+            val viewWidth = viewport.width
+            if (viewWidth >= minWidth && holder.width != viewWidth) {
+                holder.setSize(viewWidth, holder.height)
+                content.revalidate()
+            }
+        }
     }
 }
