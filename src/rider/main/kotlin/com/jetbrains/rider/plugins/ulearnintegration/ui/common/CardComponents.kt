@@ -116,20 +116,30 @@ fun replyForm(
         add(sendButton)
         add(Box.createHorizontalStrut(JBUI.scale(8)))
         add(cancelButton)
-        maximumSize = Dimension(preferredSize.width, Int.MAX_VALUE)
     }
 
-    val actionsRow = JPanel().apply {
-        layout = BoxLayout(this, BoxLayout.X_AXIS)
+    val actionsRow = JPanel(GridBagLayout()).apply {
         isOpaque = false
         alignmentX = JComponent.LEFT_ALIGNMENT
-        add(leftActions)
+
+        val leftConstraints = GridBagConstraints().apply {
+            gridx = 0
+            gridy = 0
+            weightx = 1.0
+            anchor = GridBagConstraints.WEST
+            fill = GridBagConstraints.NONE
+        }
+        add(leftActions, leftConstraints)
+
         if (showMarkdownToolbar) {
-            add(Box.createHorizontalGlue())
-            val toolbar = markdownToolbar(textArea).apply {
-                maximumSize = Dimension(preferredSize.width, Int.MAX_VALUE)
+            val rightConstraints = GridBagConstraints().apply {
+                gridx = 1
+                gridy = 0
+                weightx = 0.0
+                anchor = GridBagConstraints.EAST
+                fill = GridBagConstraints.NONE
             }
-            add(toolbar)
+            add(markdownToolbar(textArea), rightConstraints)
         }
     }
 
@@ -150,55 +160,41 @@ private fun markdownToolbar(target: JBTextArea): JComponent =
         layout = BoxLayout(this, BoxLayout.X_AXIS)
         isOpaque = false
 
-        val hintLabel = JBLabel("Поддерживаем Markdown").apply {
-            foreground = UIUtil.getContextHelpForeground()
-            font = JBFont.small()
-        }
-
-        fun iconButton(
-            label: String,
+        fun symbolAction(
+            text: String,
             tooltip: String,
-            fontStyle: Int,
+            font: Font,
             prefix: String,
             suffix: String,
-        ): JButton = JButton(label).apply {
+        ): JBLabel = JBLabel(text).apply {
             toolTipText = tooltip
             cursor = Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
-            font = JBFont.label().deriveFont(fontStyle, JBUI.scale(13f))
+            this.font = font
             foreground = UIUtil.getContextHelpForeground()
-
-            isFocusable = false
-            isBorderPainted = false
-            isContentAreaFilled = false
-            isOpaque = false
-            putClientProperty("JButton.buttonType", null)
-            margin = JBUI.insets(0)
-            border = JBUI.Borders.empty(2, 4)
-
-            val size = Dimension(preferredSize.width, JBUI.scale(22))
-            preferredSize = size
-            minimumSize = size
-            maximumSize = size
+            border = JBUI.Borders.empty(2, JBUI.scale(5))
 
             addMouseListener(object : MouseAdapter() {
                 override fun mouseEntered(e: MouseEvent) {
-                    if (isEnabled) foreground = JBUI.CurrentTheme.Link.Foreground.ENABLED
+                    foreground = JBUI.CurrentTheme.Link.Foreground.ENABLED
                 }
 
                 override fun mouseExited(e: MouseEvent) {
                     foreground = UIUtil.getContextHelpForeground()
                 }
+
+                override fun mouseClicked(e: MouseEvent) {
+                    if (target.isEditable) wrapSelection(target, prefix, suffix)
+                }
             })
-            addActionListener { wrapSelection(target, prefix, suffix) }
         }
 
-        add(hintLabel)
+        val baseFont = JBFont.regular()
+        val monoFont = Font(Font.MONOSPACED, Font.BOLD, JBUI.scale(12))
+
         add(Box.createHorizontalStrut(JBUI.scale(8)))
-        add(iconButton("B", "**жирный**", Font.BOLD, "**", "**"))
-        add(Box.createHorizontalStrut(JBUI.scale(2)))
-        add(iconButton("I", "__курсив__", Font.ITALIC, "__", "__"))
-        add(Box.createHorizontalStrut(JBUI.scale(2)))
-        add(iconButton("<>", "```блок кода```", Font.PLAIN, "```", "```"))
+        add(symbolAction("B", "**жирный**", baseFont.deriveFont(Font.BOLD), "**", "**"))
+        add(symbolAction("I", "__курсив__", baseFont.deriveFont(Font.ITALIC), "__", "__"))
+        add(symbolAction("<>", "```блок кода```", monoFont, "```", "```"))
     }
 
 private fun wrapSelection(target: JBTextArea, prefix: String, suffix: String) {
